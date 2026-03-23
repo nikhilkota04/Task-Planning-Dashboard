@@ -56,7 +56,13 @@ export const useFilteredTasks = (): Task[] =>
 export const useTasksByStatus = (status: TaskStatus): Task[] =>
   useAppStore(
     useShallow((s: AppStore) => {
-      const { search, priority } = s.filters;
+      const { search, priority, status: statusFilter } = s.filters;
+
+      // If a status filter is active and doesn't match this column, return empty
+      if (statusFilter !== 'all' && statusFilter !== status) {
+        return [];
+      }
+
       let result = s.tasks.filter((t) => t.status === status);
 
       if (search) {

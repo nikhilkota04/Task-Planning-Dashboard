@@ -1,0 +1,65 @@
+@use '../../styles/variables' as *;
+
+.stats {
+  display: flex;
+  align-items: center;
+  gap: spacing('xl');
+  padding: spacing('lg') spacing('xl');
+  flex-wrap: wrap;
+
+  @include mobile {
+    gap: spacing('md');
+    padding: spacing('md') spacing('lg');
+  }
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: spacing('xs');
+}
+
+.statLabel {
+  font-size: $font-size-xs;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: color('text-muted');
+}
+
+.statValue {
+  font-size: $font-size-xxl;
+  font-weight: 700;
+  color: color('text-primary');
+}
+
+.progressContainer {
+  flex: 1;
+  min-width: 120px;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: spacing('xs');
+}
+
+.progressLabel {
+  font-size: $font-size-xs;
+  font-weight: 500;
+  color: color('text-secondary');
+  text-align: right;
+}
+
+.progressBar {
+  width: 100%;
+  height: 6px;
+  background-color: color('bg-tertiary');
+  border-radius: $radius-full;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background-color: color('success');
+  border-radius: $radius-full;
+  transition: width $transition-slow;
+}

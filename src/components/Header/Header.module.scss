@@ -1,0 +1,56 @@
+@use '../../styles/variables' as *;
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: spacing('lg') spacing('xl');
+  background-color: color('bg-secondary');
+  border-bottom: 1px solid color('border-light');
+  gap: spacing('md');
+  flex-wrap: wrap;
+
+  @include mobile {
+    padding: spacing('md') spacing('lg');
+  }
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: spacing('md');
+}
+
+.logo {
+  color: color('accent');
+}
+
+.title {
+  font-size: $font-size-xl;
+  font-weight: 700;
+
+  @include mobile {
+    font-size: $font-size-lg;
+  }
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: spacing('sm');
+}
+
+.themeToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: spacing('sm');
+  border-radius: $radius-md;
+  color: color('text-secondary');
+  transition: all $transition-fast;
+
+  &:hover {
+    background-color: color('bg-tertiary');
+    color: color('text-primary');
+  }
+}

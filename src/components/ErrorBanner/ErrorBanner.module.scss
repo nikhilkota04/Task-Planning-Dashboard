@@ -1,0 +1,27 @@
+@use '../../styles/variables' as *;
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: spacing('md');
+  padding: spacing('md') spacing('xl');
+  background-color: color('danger-light');
+  color: color('danger');
+  font-size: $font-size-md;
+  animation: slideDown $transition-normal;
+}
+
+.message {
+  flex: 1;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -2,9 +2,11 @@
 
 .filters {
   display: flex;
-  align-items: flex-end;
-  gap: spacing('md');
-  padding: spacing('lg') spacing('xl');
+  align-items: center;
+  gap: spacing('sm');
+  padding: spacing('md') spacing('xl');
+  background-color: color('bg-secondary');
+  border-bottom: 1px solid color('border-light');
   flex-wrap: wrap;
 
   @include mobile {
@@ -17,8 +19,8 @@
 .searchWrapper {
   position: relative;
   flex: 1;
-  min-width: 200px;
-  max-width: 400px;
+  min-width: 180px;
+  max-width: 320px;
 
   @include mobile {
     max-width: 100%;
@@ -35,21 +37,64 @@
 }
 
 .searchInput {
-  padding-left: 36px !important;
+  width: 100%;
+  padding: spacing('sm') spacing('md') spacing('sm') 36px;
+  background-color: color('bg-primary');
+  border: 1px solid color('border');
+  border-radius: $radius-md;
+  font-size: $font-size-md;
+  color: color('text-primary');
+  transition: border-color $transition-fast, box-shadow $transition-fast;
+
+  &::placeholder {
+    color: color('text-muted');
+  }
+
+  &:hover {
+    border-color: color('text-muted');
+  }
+
+  &:focus {
+    outline: none;
+    border-color: color('accent');
+    box-shadow: 0 0 0 3px color('accent-light');
+  }
+}
+
+.divider {
+  width: 1px;
+  height: 24px;
+  background-color: color('border');
+  flex-shrink: 0;
+
+  @include mobile {
+    display: none;
+  }
 }
 
 .filterGroup {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: spacing('sm');
 
   @include mobile {
     flex-wrap: wrap;
+    width: 100%;
   }
 }
 
 .filterSelect {
   min-width: 140px;
+
+  // Remove the margin-bottom from the Select's .field wrapper
+  :global(.field),
+  > div {
+    margin-bottom: 0;
+  }
+}
+
+.clearButton {
+  flex-shrink: 0;
 }
 
 .bulkActions {
@@ -57,13 +102,21 @@
   align-items: center;
   gap: spacing('sm');
   margin-left: auto;
+  padding-left: spacing('sm');
+  border-left: 1px solid color('border');
 
   @include mobile {
     margin-left: 0;
+    padding-left: 0;
+    border-left: none;
+    padding-top: spacing('sm');
+    border-top: 1px solid color('border');
+    width: 100%;
   }
 }
 
 .selectedCount {
   font-size: $font-size-sm;
   color: color('text-secondary');
+  white-space: nowrap;
 }

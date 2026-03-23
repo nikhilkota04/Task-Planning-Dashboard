@@ -53,22 +53,15 @@ export function TaskFilters({ selectedIds, onClearSelection }: TaskFiltersProps)
         <Search size={16} className={styles.searchIcon} aria-hidden="true" />
         <input
           type="search"
-          className={`${styles.searchInput}`}
+          className={styles.searchInput}
           placeholder="Search tasks..."
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           aria-label="Search tasks by title"
-          style={{
-            width: '100%',
-            padding: '8px 12px 8px 36px',
-            backgroundColor: 'var(--color-bg-secondary)',
-            border: '1px solid var(--color-border)',
-            borderRadius: '8px',
-            fontSize: '0.875rem',
-            color: 'var(--color-text-primary)',
-          }}
         />
       </div>
+
+      <div className={styles.divider} />
 
       <div className={styles.filterGroup}>
         <div className={styles.filterSelect}>
@@ -91,6 +84,7 @@ export function TaskFilters({ selectedIds, onClearSelection }: TaskFiltersProps)
           <Button
             variant="ghost"
             size="sm"
+            className={styles.clearButton}
             onClick={() => {
               clearFilters();
               setSearchInput('');

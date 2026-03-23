@@ -17,6 +17,7 @@ export const useTaskActions = () =>
       editTask: s.editTask,
       removeTask: s.removeTask,
       moveTask: s.moveTask,
+      reorderTask: s.reorderTask,
       bulkMarkDone: s.bulkMarkDone,
     }))
   );

@@ -56,3 +56,8 @@ export async function deleteTask(id: string): Promise<void> {
   if (updated.length === tasks.length) throw new Error(`Task with id "${id}" not found`);
   persistTasks(updated);
 }
+
+export async function reorderTasks(tasks: Task[]): Promise<void> {
+  await delay();
+  persistTasks(tasks);
+}

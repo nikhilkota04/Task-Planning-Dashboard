@@ -12,6 +12,7 @@ export interface TaskSlice {
   editTask: (id: string, input: UpdateTaskInput) => Promise<void>;
   removeTask: (id: string) => Promise<void>;
   moveTask: (id: string, status: TaskStatus) => Promise<void>;
+  reorderTask: (taskId: string, overTaskId: string) => void;
   bulkMarkDone: (ids: string[]) => Promise<void>;
 }
 
@@ -100,6 +101,30 @@ export const createTaskSlice: StateCreator<TaskSlice> = (set, get) => ({
       // Rollback
       set({ tasks: previousTasks, error: (err as Error).message });
     }
+  },
+
+  reorderTask: (taskId, overTaskId) => {
+    const prev = get().tasks;
+    const task = prev.find((t) => t.id === taskId);
+    if (!task) return;
+
+    const status = task.status;
+    const columnTasks = prev.filter((t) => t.status === status);
+    const oldIndex = columnTasks.findIndex((t) => t.id === taskId);
+    const newIndex = columnTasks.findIndex((t) => t.id === overTaskId);
+    if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex) return;
+
+    // Reorder within column
+    const reordered = [...columnTasks];
+    const [moved] = reordered.splice(oldIndex, 1);
+    reordered.splice(newIndex, 0, moved);
+
+    // Rebuild full array preserving other columns
+    let colIdx = 0;
+    const newTasks = prev.map((t) => (t.status === status ? reordered[colIdx++] : t));
+
+    set({ tasks: newTasks });
+    taskService.reorderTasks(newTasks);
   },
 
   bulkMarkDone: async (ids) => {

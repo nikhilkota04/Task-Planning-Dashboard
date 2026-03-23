@@ -107,7 +107,8 @@ function resolveTargetStatus(data: Record<string, unknown> | undefined): TaskSta
 
 export function TaskBoard({ onEditTask, selectedIds, onSelect }: TaskBoardProps) {
   const [activeTask, setActiveTask] = useState<Task | null>(null);
-  const { moveTask } = useTaskActions();
+  const [overColumn, setOverColumn] = useState<TaskStatus | null>(null);
+  const { moveTask, reorderTask } = useTaskActions();
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -140,21 +141,18 @@ export function TaskBoard({ onEditTask, selectedIds, onSelect }: TaskBoardProps)
       const activeTaskData = active.data.current?.task as Task | undefined;
       if (!activeTaskData) return;
 
-      let targetStatus: TaskStatus | null = null;
+      const overTask = over.data.current?.task as Task | undefined;
+      const targetStatus = resolveTargetStatus(over.data.current as Record<string, unknown> | undefined);
 
-      // Check if dropped on a column droppable (column-todo, column-in_progress, column-done)
-      const overColumnStatus = over.data.current?.status as TaskStatus | undefined;
-      if (overColumnStatus) {
-        targetStatus = overColumnStatus;
-      } else if (overTask) {
-        targetStatus = overTask.status;
-      }
-
-      if (targetStatus && targetStatus !== activeTaskData.status) {
+      if (overTask && overTask.status === activeTaskData.status && overTask.id !== activeId) {
+        // Same column — reorder
+        reorderTask(activeId, overTask.id);
+      } else if (targetStatus && targetStatus !== activeTaskData.status) {
+        // Different column — move
         moveTask(activeId, targetStatus);
       }
     },
-    [moveTask]
+    [moveTask, reorderTask]
   );
 
   return (

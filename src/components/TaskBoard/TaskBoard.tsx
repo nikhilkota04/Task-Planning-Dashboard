@@ -7,12 +7,13 @@ import {
   KeyboardSensor,
   useSensor,
   useSensors,
+  useDroppable,
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useState } from 'react';
-import { ClipboardList } from 'lucide-react';
+import { ClipboardList, ArrowDown } from 'lucide-react';
 import type { Task, TaskStatus } from '../../types';
 import { STATUS_LABELS, STATUS_OPTIONS } from '../../types';
 import { TaskCard } from '../TaskCard';
@@ -39,8 +40,17 @@ function Column({
 }) {
   const tasks = useTasksByStatus(status);
 
+  const { setNodeRef, isOver } = useDroppable({
+    id: `column-${status}`,
+    data: { status },
+  });
+
   return (
-    <div className={styles.column} role="region" aria-label={`${STATUS_LABELS[status]} tasks`}>
+    <div
+      className={`${styles.column} ${isOver ? styles['column--over'] : ''}`}
+      role="region"
+      aria-label={`${STATUS_LABELS[status]} tasks`}
+    >
       <div className={styles.columnHeader}>
         <div className={styles.columnTitle}>
           <span className={`${styles.columnDot} ${styles[`columnDot--${status}`]}`} />
@@ -49,8 +59,11 @@ function Column({
         <span className={styles.columnCount}>{tasks.length}</span>
       </div>
       <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
-        <div className={styles.columnBody}>
-          {tasks.length === 0 ? (
+        <div
+          ref={setNodeRef}
+          className={`${styles.columnBody} ${isOver ? styles['columnBody--over'] : ''}`}
+        >
+          {tasks.length === 0 && !isOver ? (
             <EmptyState
               icon={<ClipboardList size={32} />}
               title="No tasks"
@@ -66,6 +79,12 @@ function Column({
                 onSelect={onSelect}
               />
             ))
+          )}
+          {isOver && (
+            <div className={styles.dropPlaceholder}>
+              <ArrowDown size={16} />
+              Drop here
+            </div>
           )}
         </div>
       </SortableContext>
@@ -104,9 +123,11 @@ export function TaskBoard({ onEditTask, selectedIds, onSelect }: TaskBoardProps)
 
       let targetStatus: TaskStatus | null = null;
 
-      if (STATUS_OPTIONS.includes(overId as TaskStatus)) {
-        targetStatus = overId as TaskStatus;
-      } else if (overTask && overTask.status !== activeTaskData.status) {
+      // Check if dropped on a column droppable (column-todo, column-in_progress, column-done)
+      const overColumnStatus = over.data.current?.status as TaskStatus | undefined;
+      if (overColumnStatus) {
+        targetStatus = overColumnStatus;
+      } else if (overTask) {
         targetStatus = overTask.status;
       }
 

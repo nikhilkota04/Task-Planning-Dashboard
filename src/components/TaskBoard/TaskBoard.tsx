@@ -10,6 +10,7 @@ import {
   useDroppable,
   type DragEndEvent,
   type DragStartEvent,
+  type DragOverEvent,
 } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useState } from 'react';
@@ -32,22 +33,24 @@ function Column({
   onEditTask,
   selectedIds,
   onSelect,
+  isHighlighted,
 }: {
   status: TaskStatus;
   onEditTask: (task: Task) => void;
   selectedIds: string[];
   onSelect: (id: string, selected: boolean) => void;
+  isHighlighted: boolean;
 }) {
   const tasks = useTasksByStatus(status);
 
-  const { setNodeRef, isOver } = useDroppable({
+  const { setNodeRef } = useDroppable({
     id: `column-${status}`,
     data: { status },
   });
 
   return (
     <div
-      className={`${styles.column} ${isOver ? styles['column--over'] : ''}`}
+      className={`${styles.column} ${isHighlighted ? styles['column--over'] : ''}`}
       role="region"
       aria-label={`${STATUS_LABELS[status]} tasks`}
     >
@@ -61,9 +64,9 @@ function Column({
       <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
         <div
           ref={setNodeRef}
-          className={`${styles.columnBody} ${isOver ? styles['columnBody--over'] : ''}`}
+          className={`${styles.columnBody} ${isHighlighted ? styles['columnBody--over'] : ''}`}
         >
-          {tasks.length === 0 && !isOver ? (
+          {tasks.length === 0 && !isHighlighted ? (
             <EmptyState
               icon={<ClipboardList size={32} />}
               title="No tasks"
@@ -80,7 +83,7 @@ function Column({
               />
             ))
           )}
-          {isOver && (
+          {isHighlighted && (
             <div className={styles.dropPlaceholder}>
               <ArrowDown size={16} />
               Drop here
@@ -90,6 +93,16 @@ function Column({
       </SortableContext>
     </div>
   );
+}
+
+function resolveTargetStatus(data: Record<string, unknown> | undefined): TaskStatus | null {
+  if (!data) return null;
+  // Dropped on column droppable
+  if (data.status) return data.status as TaskStatus;
+  // Dropped on a task card — use the task's status
+  const task = data.task as Task | undefined;
+  if (task) return task.status;
+  return null;
 }
 
 export function TaskBoard({ onEditTask, selectedIds, onSelect }: TaskBoardProps) {
@@ -106,19 +119,25 @@ export function TaskBoard({ onEditTask, selectedIds, onSelect }: TaskBoardProps)
     if (task) setActiveTask(task);
   }, []);
 
+  const handleDragOver = useCallback((event: DragOverEvent) => {
+    const { over } = event;
+    if (!over) {
+      setOverColumn(null);
+      return;
+    }
+    const status = resolveTargetStatus(over.data.current as Record<string, unknown> | undefined);
+    setOverColumn(status);
+  }, []);
+
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
       setActiveTask(null);
+      setOverColumn(null);
       const { active, over } = event;
       if (!over) return;
 
       const activeId = active.id as string;
-      const overId = over.id as string;
-
-      // Check if dropped over a status column or a task in another column
-      const overTask = over.data.current?.task as Task | undefined;
       const activeTaskData = active.data.current?.task as Task | undefined;
-
       if (!activeTaskData) return;
 
       let targetStatus: TaskStatus | null = null;
@@ -143,6 +162,7 @@ export function TaskBoard({ onEditTask, selectedIds, onSelect }: TaskBoardProps)
       sensors={sensors}
       collisionDetection={closestCorners}
       onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
       <div className={styles.board}>
@@ -153,6 +173,7 @@ export function TaskBoard({ onEditTask, selectedIds, onSelect }: TaskBoardProps)
             onEditTask={onEditTask}
             selectedIds={selectedIds}
             onSelect={onSelect}
+            isHighlighted={overColumn === status && activeTask?.status !== status}
           />
         ))}
       </div>

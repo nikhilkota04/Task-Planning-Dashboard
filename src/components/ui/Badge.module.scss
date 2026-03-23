@@ -1,0 +1,43 @@
+@use '../../styles/variables' as *;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px spacing('sm');
+  border-radius: $radius-full;
+  font-size: $font-size-xs;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  line-height: 1.5;
+
+  &--high {
+    background-color: color('danger-light');
+    color: color('priority-high');
+  }
+
+  &--medium {
+    background-color: color('warning-light');
+    color: color('priority-medium');
+  }
+
+  &--low {
+    background-color: color('success-light');
+    color: color('priority-low');
+  }
+
+  &--todo {
+    background-color: color('bg-tertiary');
+    color: color('status-todo');
+  }
+
+  &--in_progress {
+    background-color: color('accent-light');
+    color: color('status-in-progress');
+  }
+
+  &--done {
+    background-color: color('success-light');
+    color: color('status-done');
+  }
+}

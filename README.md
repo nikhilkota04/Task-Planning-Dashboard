@@ -14,6 +14,7 @@ A modern, responsive task planning dashboard built with React, TypeScript, and Z
 | Drag & Drop | @dnd-kit/core + @dnd-kit/sortable |
 | Icons | Lucide React |
 | IDs | uuid |
+| Testing | Vitest + @testing-library/react + happy-dom |
 | Commits | Commitizen (cz-conventional-changelog) |
 
 ## Getting Started
@@ -49,6 +50,30 @@ npm run build
 npx cz
 ```
 
+### Testing
+
+```bash
+# Run tests in watch mode
+npm test
+
+# Single run
+npm run test:run
+```
+
+**Test suite: 7 files, 55 tests**
+
+| File | Tests | Coverage |
+|---|---|---|
+| `storage.test.ts` | 5 | `loadFromStorage` / `saveToStorage`, namespacing, null & invalid JSON |
+| `taskService.test.ts` | 9 | CRUD operations, `reorderTasks`, error cases for missing tasks |
+| `store.test.ts` | 15 | All task actions (optimistic + rollback), `reorderTask`, `bulkMarkDone`, all filter actions |
+| `useDebounce.test.ts` | 4 | Initial value, pre/post delay updates, timer reset on rapid changes |
+| `Header.test.tsx` | 6 | Rendering, callbacks, theme toggle label |
+| `TaskCard.test.tsx` | 9 | Rendering, edit/delete actions, checkbox toggle, selection, due date |
+| `TaskStats.test.tsx` | 4 | Counts, percentage, progress bar aria attributes |
+
+**Stack:** Vitest + @testing-library/react + happy-dom
+
 ## Features
 
 ### Core
@@ -67,6 +92,7 @@ npx cz
 - [x] Bulk actions (select multiple tasks → mark as done)
 - [x] Dark mode toggle (persisted, respects system preference)
 - [x] Optimistic UI updates with rollback on error
+- [x] Unit tests (55 tests across 7 files)
 
 ### UX
 - [x] Loading states with spinner
@@ -87,6 +113,7 @@ npx cz
 ```
 src/
 ├── components/
+│   ├── __tests__/       # Component tests (Header, TaskCard, TaskStats)
 │   ├── ui/              # Reusable primitives (Button, Input, Modal, Badge, etc.)
 │   ├── Header/          # App header with theme toggle + new task button
 │   ├── TaskStats/       # Total/completed counter + progress bar
@@ -97,12 +124,15 @@ src/
 │   ├── ConfirmDialog/   # Delete confirmation modal
 │   └── ErrorBanner/     # Error notification banner
 ├── hooks/
+│   ├── __tests__/       # useDebounce tests
 │   ├── useSelectors.ts  # Zustand selectors (perf-optimized)
 │   ├── useDebounce.ts   # Debounced value hook
 │   └── useTheme.ts      # Dark/light mode toggle
 ├── services/
+│   ├── __tests__/       # taskService tests
 │   └── taskService.ts   # Mock API (CRUD + simulated latency + localStorage)
 ├── store/
+│   ├── __tests__/       # Store + filter slice tests
 │   ├── index.ts         # Combined Zustand store
 │   ├── taskSlice.ts     # Tasks state + actions (optimistic updates)
 │   └── filterSlice.ts   # Filter state + actions
@@ -110,6 +140,7 @@ src/
 │   ├── task.ts          # TypeScript interfaces + constants
 │   └── index.ts         # Re-exports
 ├── utils/
+│   ├── __tests__/       # Storage util tests
 │   ├── storage.ts       # localStorage helpers
 │   └── seed.ts          # Initial mock data
 ├── styles/
